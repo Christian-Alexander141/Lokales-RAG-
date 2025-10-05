@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>LokalAI Wissensmanagement</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background: #181a20;
+            color: #e1e1e6;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 520px;
+            margin: 60px auto;
+            background: #23262f;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+            padding: 32px;
+        }
+        h1 {
+            color: #00aaff;
+            text-align: center;
+        }
+        input, button, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #353945;
+            font-size: 1rem;
+            background: #181a20;
+            color: #e1e1e6;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        button {
+            background: #00aaff;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #4078c0;
+        }
+        .response {
+            margin-top: 16px;
+            padding: 12px;
+            background: #23262f;
+            border-radius: 6px;
+            min-height: 40px;
+            color: #e1e1e6;
+        }
+        .hint {
+            font-size: 0.95em;
+            color: #ffa502;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .statusbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #23262f;
+            color: #00aaff;
+            padding: 8px 16px;
+            font-size: 0.95em;
+            border-radius: 0 0 12px 12px;
+            margin-top: 24px;
+        }
+        .stat {
+            color: #e1e1e6;
+        }
+        .file-label {
+            margin-top: 8px;
+            color: #00aaff;
+            font-size: 0.95em;
+        }
+        ul#dateiliste {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 8px;
+        }
+        ul#dateiliste li {
+            background: #181a20;
+            color: #e1e1e6;
+            margin-bottom: 4px;
+            padding: 6px 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        ul#dateiliste button {
+            background: #ffa502;
+            color: #23262f;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+        ul#dateiliste button:hover {
+            background: #ffbe76;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>LokalAI Wissensmanagement</h1>
+        <div class="hint">Hinweis: Alle Antworten werden KI-generiert und können Fehler enthalten.</div>
+        <input type="text" id="frage" placeholder="Stelle eine Frage..." />
+        <label class="file-label" for="dokument">Dokument(e) anhängen:</label>
+        <input type="file" id="dokument" multiple />
+        <ul id="dateiliste"></ul>
+        <button onclick="sendeFrage()">Absenden</button>
+        <div class="response" id="antwort"></div>
+        <div class="statusbar">
+            <span>Status: <span id="status">Bereit</span></span>
+            <span class="stat">CPU: <span id="cpu">0%</span></span>
+            <span class="stat">RAM: <span id="ram">0%</span></span>
+        </div>
+    </div>
+    <script>
+        let ausgewählteDateien = [];
+
+        document.getElementById('dokument').addEventListener('change', function() {
+            ausgewählteDateien = Array.from(this.files);
+            zeigeDateien();
+        });
+
+        function zeigeDateien() {
+            const liste = document.getElementById('dateiliste');
+            liste.innerHTML = '';
+            ausgewählteDateien.forEach((file, idx) => {
+                const li = document.createElement('li');
+                li.textContent = file.name + ' ';
+                const btn = document.createElement('button');
+                btn.textContent = 'Entfernen';
+                btn.onclick = function() {
+                    ausgewählteDateien.splice(idx, 1);
+                    zeigeDateien();
+                };
+                li.appendChild(btn);
+                liste.appendChild(li);
+            });
+        }
+
+        function sendeFrage() {
+            const frage = document.getElementById('frage').value;
+            const formData = new FormData();
+            formData.append('frage', frage);
+            ausgewählteDateien.forEach((file, i) => {
+                formData.append('dokument'+i, file);
+            });
+            document.getElementById('status').innerText = "Sende Anfrage...";
+            fetch('http://localhost:8080', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('antwort').innerText = data;
+                document.getElementById('status').innerText = "Bereit";
+            })
+            .catch(error => {
+                document.getElementById('antwort').innerText = "Fehler: " + error;
+                document.getElementById('status').innerText = "Fehler";
+            });
+        }
+
+        // Frage mit Enter abschicken
+        document.getElementById('frage').addEventListener('keydown', function(event) {
+            if(event.key === 'Enter') {
+                sendeFrage();
+            }
+        });
+
+        // Simulierte CPU/RAM-Anzeige (Backend-Anbindung kann ergänzt werden)
+        function updateStats() {
+            document.getElementById('cpu').innerText = (Math.random()*40+10).toFixed(1) + "%";
+            document.getElementById('ram').innerText = (Math.random()*60+20).toFixed(1) + "%";
+        }
+            setInterval(updateStats, 1500);
+    </script>
+</body>
+</html>
