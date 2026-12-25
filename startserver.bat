@@ -1,5 +1,11 @@
 @echo off
-start "" python server.py
-timeout /t 2 /nobreak >nul
-start "" "http://localhost:8080"
-pause
+setlocal
+cd /d "%~dp0"
+if not exist "dist\index.html" (
+    call npm ci
+    if errorlevel 1 exit /b 1
+    call npm run build
+    if errorlevel 1 exit /b 1
+)
+start "" pythonw app.py
+exit /b 0

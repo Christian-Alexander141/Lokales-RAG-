@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lokales RAG
+Comment=Lokale Dokumentensuche mit Ollama und Hugging Face
+Exec=lokales-rag
+Icon=lokales-rag
+Terminal=false
+Categories=Utility;Office;
+Keywords=RAG;Dokumente;KI;lokal;

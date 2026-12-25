@@ -1,0 +1,4 @@
+# Optional: nur für lokal installierte Hugging-Face-Modelle.
+# Torch-Whl abhängig von CPU/CUDA-Plattform gegebenenfalls separat installieren.
+transformers>=4.40,<5
+torch>=2.1

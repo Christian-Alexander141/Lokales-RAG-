@@ -1,0 +1,27 @@
+id: de.lokalrag.LokalRAG
+runtime: org.gnome.Platform
+runtime-version: "47"
+sdk: org.gnome.Sdk
+command: lokal-rag
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=xdg-data/lokal-rag:create
+  - --filesystem=xdg-cache/huggingface:ro
+  - --filesystem=home:ro
+modules:
+  - name: lokal-rag
+    buildsystem: simple
+    sources:
+      - type: dir
+        path: ../dist/flatpak-source
+    build-commands:
+      - test -x bundle/LokalesRAG
+      - install -Dm755 launcher.sh /app/bin/lokal-rag
+      - mkdir -p /app/lib/lokal-rag
+      - cp -a bundle/. /app/lib/lokal-rag/
+      - install -Dm644 app.desktop /app/share/applications/de.lokalrag.LokalRAG.desktop
+      - install -Dm644 icon.svg /app/share/icons/hicolor/scalable/apps/de.lokalrag.LokalRAG.svg

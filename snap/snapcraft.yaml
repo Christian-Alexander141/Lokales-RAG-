@@ -1,0 +1,53 @@
+name: lokales-rag
+base: core24
+version: "1.0.0"
+summary: Lokale RAG-Dokumentensuche als Desktop-Anwendung
+description: |
+  Durchsucht PDF-, DOCX-, ODT-, Text- und Bilddokumente lokal.
+  Nutzt installierte Ollama- oder Hugging-Face-Modelle und zeigt Quellen.
+grade: stable
+confinement: strict
+
+apps:
+  lokales-rag:
+    command: bin/lokal-rag
+    desktop: usr/share/applications/lokales-rag.desktop
+    plugs:
+      - home
+      - removable-media
+      - desktop
+      - desktop-legacy
+      - wayland
+      - x11
+      - unity7
+      - network
+      - opengl
+      - huggingface-cache
+
+plugs:
+  huggingface-cache:
+    interface: personal-files
+    read:
+      - $HOME/.cache/huggingface
+
+parts:
+  lokales-rag:
+    plugin: nil
+    source: packaging/dist/snap-source
+    stage-packages:
+      - libgtk-3-0t64
+      - gir1.2-gtk-3.0
+      - libwebkit2gtk-4.1-0
+      - gir1.2-webkit2-4.1
+      - python3-gi
+      - python3-gi-cairo
+      - tesseract-ocr
+      - tesseract-ocr-deu
+      - tesseract-ocr-eng
+    override-build: |
+      test -x bundle/LokalesRAG
+      mkdir -p $CRAFT_PART_INSTALL/lib/lokal-rag
+      cp -a bundle/. $CRAFT_PART_INSTALL/lib/lokal-rag/
+      install -Dm755 launcher.sh $CRAFT_PART_INSTALL/bin/lokal-rag
+      install -Dm644 app.desktop $CRAFT_PART_INSTALL/usr/share/applications/lokales-rag.desktop
+      install -Dm644 icon.svg $CRAFT_PART_INSTALL/usr/share/icons/hicolor/scalable/apps/lokales-rag.svg

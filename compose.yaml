@@ -1,0 +1,24 @@
+services:
+  lokal-rag:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      LOKAL_RAG_HOST: 0.0.0.0
+      LOKAL_RAG_PORT: 8765
+      LOKAL_RAG_DATA_DIR: /data
+      LOKAL_RAG_FRONTEND_DIST: /app/dist
+      LOKAL_RAG_ALLOWED_HOSTS: ${LOKAL_RAG_ALLOWED_HOSTS:-}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - lokal-rag-data:/data
+      - ./documents:/documents:ro
+
+volumes:
+  lokal-rag-data:
